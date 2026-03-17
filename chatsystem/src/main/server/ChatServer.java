@@ -1,33 +1,48 @@
 package main.server;
 
 import main.shared.Shared;
+
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.net.Socket;
 
 public class ChatServer {
     public static void main(String[] args) throws IOException {
 
-        try (ServerSocket serverSocket = new ServerSocket(Shared.PORT)) {
-            System.out.println("Servern har startats på port: " + Shared.PORT);
+        try (ServerSocket serverSocket = new ServerSocket(Shared.PORT)) { //Creates a server socket and listens in on a certain port
+            System.out.println("The server has started on port: " + Shared.PORT);
 
             while (true) {
                 
-                try (Socket socket = serverSocket.accept()) {
-                    System.out.println("En klient har anslutit sig");
+                try (Socket socket = serverSocket.accept()) { //Listens for a connection and creates a socket on the server-side
+                    System.out.println("A client has connected");
+                    
+                    try (BufferedReader bReader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+                        System.out.println("BufferedReader created");
 
-                    socket.close();
+                        while (true) {
+                            String msgFromClient = bReader.readLine();
+                            System.out.println(msgFromClient);
 
-                    System.out.println("Socket har stängt igen");
+                            if (msgFromClient.equals("BYE")) {
+                                socket.close();
+                                break;
+                            }
+                        }
+                    }
 
                 } catch (IOException ie) {
-                    System.out.println("Klienten lyckades inte ansluta sig");
+                    System.out.println("The client couldn't connect");
                 }
+
+                System.out.println("Client left");
 
             }
 
         } catch (IOException ie) {
-            System.out.println("Servern kunde inte startas");
+            System.out.println("The server couldn't start");
         }
 
 
