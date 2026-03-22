@@ -5,6 +5,7 @@ import main.shared.Shared;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -19,17 +20,21 @@ public class ChatServer {
                 try (Socket socket = serverSocket.accept()) { //Listens for a connection and creates a socket on the server-side
                     System.out.println("A client has connected");
                     
-                    try (BufferedReader bReader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-                        System.out.println("BufferedReader created");
+                    try (BufferedReader bReader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                         PrintWriter pWriter = new PrintWriter(socket.getOutputStream(), true)) {
+                        System.out.println("BufferedReader and PrintWriter created");
 
                         while (true) {
                             String msgFromClient = bReader.readLine();
-                            System.out.println(msgFromClient);
+                            System.out.println("From client: '" + msgFromClient + "'");
 
                             if (msgFromClient.equals("BYE")) {
+                                pWriter.println("Connection closed");
                                 socket.close();
                                 break;
                             }
+                            pWriter.println("Server echo: '" + msgFromClient + "'");
+
                         }
                     }
 

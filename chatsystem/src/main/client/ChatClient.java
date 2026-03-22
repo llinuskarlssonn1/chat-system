@@ -1,6 +1,8 @@
 package main.client;
 
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.Socket;
@@ -15,13 +17,16 @@ public class ChatClient {
         try (Socket socket = new Socket("localhost", Shared.PORT)) { // Connects to the server's socket
             System.out.println("Sucessfully created a socket on client-side");
 
-            try (PrintWriter pWriter = new PrintWriter(socket.getOutputStream(), true)) {
+            try (PrintWriter pWriter = new PrintWriter(socket.getOutputStream(), true);
+                 BufferedReader bReader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
                 
                 Scanner scanner = new Scanner(System.in);
 
                 while (true) {
                     String msgToSend = scanner.nextLine();
                     pWriter.println(msgToSend);
+                    String msgFromServer = bReader.readLine();
+                    System.out.println(msgFromServer);
                 }
             }
 
