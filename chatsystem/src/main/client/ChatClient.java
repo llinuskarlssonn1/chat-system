@@ -19,7 +19,7 @@ public class ChatClient {
 
             try (PrintWriter pWriter = new PrintWriter(socket.getOutputStream(), true);
                  BufferedReader bReader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-                
+                System.out.println("Succesfully created pWriter and bReader on client-side");
                 Scanner scanner = new Scanner(System.in);
 
                 while (true) {
