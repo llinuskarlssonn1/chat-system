@@ -21,13 +21,15 @@ public class ChatClient {
                  BufferedReader bReader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
                 System.out.println("Succesfully created pWriter and bReader on client-side");
                 Scanner scanner = new Scanner(System.in);
+                Thread thread = new Thread(new Reciver(socket));
+                thread.start();
 
                 while (true) {
                     String msgToSend = scanner.nextLine();
                     pWriter.println(msgToSend);
-                    String msgFromServer = bReader.readLine();
-                    System.out.println(msgFromServer);
                 }
+            }  catch (Exception e) {
+                System.out.println("Something went wrong.");
             }
 
             
