@@ -29,7 +29,7 @@ public class ChatClient {
                     pWriter.println(msgToSend);
                 }
             }  catch (Exception e) {
-                System.out.println("Something went wrong.");
+                System.out.println("Something went wrong with pWriter and bReader.");
             }
 
             

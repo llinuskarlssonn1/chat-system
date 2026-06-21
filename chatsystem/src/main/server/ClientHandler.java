@@ -4,25 +4,27 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.nio.channels.Pipe.SourceChannel;
 
 
 public class ClientHandler implements Runnable {
     
     private Socket socket;
     private ChatServer server;
+    private PrintWriter pWriter;
 
     public ClientHandler (Socket socket, ChatServer server) {
         this.socket = socket;
         this.server = server;
+
+        try {this.pWriter = new PrintWriter(socket.getOutputStream(), true);} 
+        catch (Exception e) {System.out.println("PrintWriter failed to start");}
     }
 
 
-    try(PrintWriter pWriter = new PrintWriter(socket.getOutputStream())) {
         public void sendMsg(String msg) {
-            try {
+            if (pWriter != null) {
                 pWriter.println(msg);
-            } catch (Exception e) {
-                System.out.println("PrintWriter failed to start");
             }
         }
 
@@ -32,6 +34,12 @@ public class ClientHandler implements Runnable {
 
                 while (true) {
                     String msgFromClient = bReader.readLine();
+
+                    if (msgFromClient == null) {
+                        System.out.println("Client disconnected abruptly");
+                        break;
+                    }
+
                     System.out.println("From client: '" + msgFromClient + "'");
 
                     if (msgFromClient.equals("BYE")) {
@@ -46,9 +54,5 @@ public class ClientHandler implements Runnable {
                 System.out.println("Couldn't start BufferedReader or PrintWriter");
                 e.printStackTrace();
             }
-        } catch (Exception e) {
-            System.out.println("Oops");
-        }
+        } 
     }
-
-}
