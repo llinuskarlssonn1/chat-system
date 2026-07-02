@@ -5,15 +5,16 @@ import main.shared.Shared;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.List;
 
 public class ChatServer {
 
-    static ArrayList<ClientHandler> clientList = new ArrayList<ClientHandler>();
+    static List<ClientHandler> clientList = new CopyOnWriteArrayList<ClientHandler>(); //Create a list for every active client
     public static void main(String[] args) throws IOException {
 
-        ChatServer server = new ChatServer();
-        server.startServer();
+        ChatServer chatServer = new ChatServer();
+        chatServer.startServer();
 
     }
 
@@ -24,15 +25,16 @@ public class ChatServer {
 
             while (true) {
                 try {
-                    Socket socket = serverSocket.accept();
+                    Socket socket = serverSocket.accept(); //Waits for a client to connect to the server 
                     System.out.println("A client has connected");
-                    ClientHandler client = new ClientHandler(socket, this);
-                    clientList.add(client);
+                    ClientHandler clientHandler = new ClientHandler(socket, this);
+                    
+                    clientList.add(clientHandler); //Adds the newly created clientHandler to the client-list
 
                     System.out.println("Number of connected clients: " + clientList.size());
 
-                    Thread thread = new Thread(client);
-                    thread.start();
+                    Thread thread = new Thread(clientHandler); 
+                    thread.start(); //Starts a thread for the newly connected client and runs the run-method inside ClientHandler
                 } catch(Exception e) {
                     System.out.println("The client couldn't connect");
                 } 
@@ -45,9 +47,11 @@ public class ChatServer {
     }
 
 
-    public void broadcast(String msg) {
+    public void broadcast(String msg, String name) { //Goes through the entire clientlist and send a specific message to each client using sendMsg (ClientHandler)
         for (int i = 0; i < clientList.size(); i++) {
-            clientList.get(i).sendMsg(msg);
+            if(!clientList.get(i).getUsername().equals(name)) {
+                clientList.get(i).sendMsg(msg);
+            }
         }
     }
     

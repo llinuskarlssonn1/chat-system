@@ -4,8 +4,6 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.Socket;
 
-import javax.sound.sampled.SourceDataLine;
-
 public class Reciver implements Runnable {
     private Socket socket;
 
@@ -15,7 +13,7 @@ public class Reciver implements Runnable {
     
     public void run() {
         try(BufferedReader bReader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-            while (true) {
+            while (true) { //An infinite loop where we are waiting for a message from the server, then printing it
                 String msg = bReader.readLine();
                 System.out.println(msg);
             }

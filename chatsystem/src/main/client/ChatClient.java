@@ -1,42 +1,58 @@
 package main.client;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.Socket;
-import java.net.SocketException;
 import java.util.Scanner;
-
+import main.shared.Message;
+import main.shared.ProtocolHandler;
 import main.shared.Shared;
+import main.shared.Message.MessageType;
 
 public class ChatClient {
 
+    ProtocolHandler protocolHandler = new ProtocolHandler();
+
     public static void main(String[] args) {
+        ChatClient chatClient = new ChatClient();
+        chatClient.chatClient();
+
+    }
+
+    public void chatClient() {
         try (Socket socket = new Socket("localhost", Shared.PORT)) { // Connects to the server's socket
             System.out.println("Sucessfully created a socket on client-side");
 
-            try (PrintWriter pWriter = new PrintWriter(socket.getOutputStream(), true);
-                 BufferedReader bReader = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+            try (PrintWriter pWriter = new PrintWriter(socket.getOutputStream(), true)) {
                 System.out.println("Succesfully created pWriter and bReader on client-side");
-                Scanner scanner = new Scanner(System.in);
-                Thread thread = new Thread(new Reciver(socket));
-                thread.start();
+               
+                Scanner scanner = new Scanner(System.in); //Starts a scanner to read messages that the client wants to send
 
-                while (true) {
+                Thread thread = new Thread(new Reciver(socket));
+                thread.start(); //Starts a thread for reciving messages
+
+                System.out.println("What is your username for this session? "); 
+                String username = scanner.nextLine();
+                Message connectMsg = new Message(MessageType.CONNECT, username, username + " joined the chat!"); //Sends out a message to explain the username.
+                String connectMsg2 = ProtocolHandler.encode(connectMsg);
+                pWriter.println(connectMsg2);
+            
+
+                while (true) { //An infinite loop where we wait for a message, then sends it to the server
                     String msgToSend = scanner.nextLine();
-                    pWriter.println(msgToSend);
+                    Message msg = new Message(MessageType.CHAT, username, msgToSend);
+
+                    String newMsg = ProtocolHandler.encode(msg);
+
+                    pWriter.println(newMsg);
                 }
             }  catch (Exception e) {
                 System.out.println("Something went wrong with pWriter and bReader.");
-            }
+            } 
 
             
         } catch (Exception e) {
             System.out.println("Exeption when initializing client socket");
         }
-
     }
     
 }
