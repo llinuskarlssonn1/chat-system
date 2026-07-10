@@ -14,7 +14,7 @@ public class ClientHandler implements Runnable {
     private ChatServer  server;
     private String      name;
     private PrintWriter pWriter;
-    private String      username;
+    private String      username = "noName";
 
     public ClientHandler (Socket serverSocket, ChatServer server) {
         this.serverSocket = serverSocket;

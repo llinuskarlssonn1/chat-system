@@ -49,7 +49,10 @@ public class ChatServer {
 
     public void broadcast(String msg, String name) { //Goes through the entire clientlist and send a specific message to each client using sendMsg (ClientHandler)
         for (int i = 0; i < clientList.size(); i++) {
-            if(!clientList.get(i).getUsername().equals(name)) {
+            if(clientList.get(i).getUsername().equals("noName")) {
+
+            }
+            else if(!clientList.get(i).getUsername().equals(name)) {
                 clientList.get(i).sendMsg(msg);
             }
         }
