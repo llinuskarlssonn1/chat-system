@@ -5,8 +5,10 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
+import main.shared.Encrypt;
 import main.shared.Message;
 import main.shared.ProtocolHandler;
+import main.shared.Message.MessageType;
 
 public class ClientHandler implements Runnable {
     
@@ -47,10 +49,15 @@ public class ClientHandler implements Runnable {
                 }
 
                 Message msg = ProtocolHandler.decode(msgFromClient);
+                if (msg.getMsgType() == MessageType.CHAT) {
+                    String decryptedMsg = Encrypt.decrypt(msg.getMsg());
+                } else {
+                    String decryptedMsg = msg.getMsg();
+                }
 
                 this.username = msg.getSender();
 
-                System.out.println(msg.getMsgType() + "." + msg.getSender() + ": " + msg.getMsg()); //Visual on the server-side
+                System.out.println(msg.getMsgType() + "." + msg.getSender() + ": " + decryptedMsg); //Visual on the server-side
 
                 if (msg.getMsgType().equals(Message.MessageType.DISCONNECT)) { //If client sends "BYE" then we will shut down the connection
                     sendMsg("Connections closed");
