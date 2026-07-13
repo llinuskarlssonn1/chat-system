@@ -5,7 +5,7 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
-import main.shared.Encrypt;
+import main.shared.Aes;
 import main.shared.Message;
 import main.shared.ProtocolHandler;
 import main.shared.Message.MessageType;
@@ -17,6 +17,7 @@ public class ClientHandler implements Runnable {
     private String      name;
     private PrintWriter pWriter;
     private String      username = "noName";
+    private String      decryptedMsg;
 
     public ClientHandler (Socket serverSocket, ChatServer server) {
         this.serverSocket = serverSocket;
@@ -50,9 +51,9 @@ public class ClientHandler implements Runnable {
 
                 Message msg = ProtocolHandler.decode(msgFromClient);
                 if (msg.getMsgType() == MessageType.CHAT) {
-                    String decryptedMsg = Encrypt.decrypt(msg.getMsg());
+                    decryptedMsg = Aes.decrypt(msg.getMsg());
                 } else {
-                    String decryptedMsg = msg.getMsg();
+                    decryptedMsg = msg.getMsg();
                 }
 
                 this.username = msg.getSender();
@@ -64,7 +65,7 @@ public class ClientHandler implements Runnable {
                     serverSocket.close();
                     break;
                 } else {
-                    server.broadcast(msg.getSender() + ": '" + msg.getMsg() + "'",msg.getSender()); //Else we will echo the message to all connected clients (like a group-chat)
+                    server.broadcast(msg.getSender() + ": '" + decryptedMsg + "'",msg.getSender()); //Else we will echo the message to all connected clients (like a group-chat)
                 }
             }
         } catch (Exception e) {

@@ -4,7 +4,7 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.Scanner;
 
-import main.shared.Encrypt;
+import main.shared.Aes;
 import main.shared.Message;
 import main.shared.ProtocolHandler;
 import main.shared.Shared;
@@ -41,8 +41,8 @@ public class ChatClient {
 
                 while (true) { //An infinite loop where we wait for a message, then sends it to the server
                     String msgToSend = scanner.nextLine();
-                    String encryptedMsg = Encrypt.encrypt(msgToSend);
-                    System.out.println("This is the encrypted message: " + encryptedMsg);
+                    String encryptedMsg = Aes.encrypt(msgToSend);
+                    // System.out.println("This is the encrypted message: " + encryptedMsg);
                     Message msg = new Message(MessageType.CHAT, username, encryptedMsg);
 
                     String newMsg = ProtocolHandler.encode(msg);
