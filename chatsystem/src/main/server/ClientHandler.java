@@ -50,22 +50,25 @@ public class ClientHandler implements Runnable {
                 }
 
                 Message msg = ProtocolHandler.decode(msgFromClient);
-                if (msg.getMsgType() == MessageType.CHAT) {
-                    decryptedMsg = Aes.decrypt(msg.getMsg());
-                } else {
-                    decryptedMsg = msg.getMsg();
-                }
+                // if (msg.getMsgType() == MessageType.CHAT) {
+                //     decryptedMsg = Aes.decrypt(msg.getMsg());
+                // } else {
+                //     decryptedMsg = msg.getMsg();
+                // }
 
-                this.username = msg.getSender();
+                this.username = msg.getSender().getName();
 
-                System.out.println(msg.getMsgType() + "." + msg.getSender() + ": " + decryptedMsg); //Visual on the server-side
+                // System.out.println(msg.getMsgType() + "." + msg.getSender() + ": " + decryptedMsg); //Visual on the server-side
+
+                System.out.println("Clients name: " + msg.getSender().getName());
+                System.out.println("Clients msg: " + msgFromClient);
 
                 if (msg.getMsgType().equals(Message.MessageType.DISCONNECT)) { //If client sends "BYE" then we will shut down the connection
                     sendMsg("Connections closed");
                     serverSocket.close();
                     break;
                 } else {
-                    server.broadcast(msg.getSender() + ": '" + decryptedMsg + "'",msg.getSender()); //Else we will echo the message to all connected clients (like a group-chat)
+                    server.broadcast(msgFromClient, msg.getSender().getName()); //Else we will echo the message to all connected clients (like a group-chat)
                 }
             }
         } catch (Exception e) {

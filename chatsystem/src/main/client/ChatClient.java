@@ -2,11 +2,16 @@ package main.client;
 
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.security.KeyPair;
+import java.security.PublicKey;
+import java.security.PrivateKey;
 import java.util.Scanner;
 
 import main.shared.Aes;
 import main.shared.Message;
 import main.shared.ProtocolHandler;
+import main.shared.Rsa;
+import main.shared.Sender;
 import main.shared.Shared;
 import main.shared.Message.MessageType;
 
@@ -32,9 +37,15 @@ public class ChatClient {
                 Thread thread = new Thread(new Reciver(socket));
                 thread.start(); //Starts a thread for reciving messages
 
+                KeyPair keyPair = Rsa.rsa_key_generator();
+                PublicKey publicKey = keyPair.getPublic();
+                PrivateKey privateKey = keyPair.getPrivate();
+
                 System.out.println("What is your username for this session? "); 
                 String username = scanner.nextLine();
-                Message connectMsg = new Message(MessageType.CONNECT, username, username + " joined the chat!"); //Sends out a message to explain the username.
+                Sender sender = new Sender(username, publicKey, privateKey);
+
+                Message connectMsg = new Message(MessageType.CONNECT, sender, sender.getName() + " joined the chat!"); //Sends out a message to explain the username.
                 String connectMsg2 = ProtocolHandler.encode(connectMsg);
                 pWriter.println(connectMsg2);
             
@@ -43,7 +54,7 @@ public class ChatClient {
                     String msgToSend = scanner.nextLine();
                     String encryptedMsg = Aes.encrypt(msgToSend);
                     // System.out.println("This is the encrypted message: " + encryptedMsg);
-                    Message msg = new Message(MessageType.CHAT, username, encryptedMsg);
+                    Message msg = new Message(MessageType.CHAT, sender, encryptedMsg);
 
                     String newMsg = ProtocolHandler.encode(msg);
 
