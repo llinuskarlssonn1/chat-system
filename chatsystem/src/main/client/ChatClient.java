@@ -20,7 +20,7 @@ import main.shared.Message.MessageType;
 public class ChatClient {
 
     ProtocolHandler protocolHandler = new ProtocolHandler();
-    public static SecretKey currentAesKey;
+    public static volatile SecretKey currentAesKey;
 
     public static void main(String[] args) {
         ChatClient chatClient = new ChatClient();

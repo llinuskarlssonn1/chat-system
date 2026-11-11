@@ -1,4 +1,6 @@
 package main.shared;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.StandardWatchEventKinds;
 import java.util.Base64;
 
 import javax.crypto.Cipher;
@@ -22,7 +24,7 @@ public class Aes {
         Cipher cipher = Cipher.getInstance("AES");
         cipher.init(Cipher.ENCRYPT_MODE, ChatClient.currentAesKey);
 
-        byte[] encryptedBytes = cipher.doFinal(msg.getBytes());
+        byte[] encryptedBytes = cipher.doFinal(msg.getBytes(StandardCharsets.UTF_8));
         
         return Base64.getEncoder().encodeToString(encryptedBytes);
     }
@@ -34,7 +36,7 @@ public class Aes {
         byte[] encryptedBytes = Base64.getDecoder().decode(msg);
         byte[] decryptedBytes = cipher.doFinal(encryptedBytes);
         
-        return new String(decryptedBytes);
+        return new String(decryptedBytes, StandardCharsets.UTF_8);
     }
 
 }
