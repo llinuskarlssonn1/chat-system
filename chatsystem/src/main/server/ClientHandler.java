@@ -5,19 +5,15 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
-import main.shared.Aes;
 import main.shared.Message;
 import main.shared.ProtocolHandler;
-import main.shared.Message.MessageType;
 
 public class ClientHandler implements Runnable {
     
     private Socket      serverSocket;
     private ChatServer  server;
-    private String      name;
     private PrintWriter pWriter;
     private String      username = "noName";
-    private String      decryptedMsg;
 
     public ClientHandler (Socket serverSocket, ChatServer server) {
         this.serverSocket = serverSocket;
@@ -49,27 +45,13 @@ public class ClientHandler implements Runnable {
                     break;
                 }
 
-                Message msg = ProtocolHandler.decode(msgFromClient);
-                // if (msg.getMsgType() == MessageType.CHAT) {
-                //     decryptedMsg = Aes.decrypt(msg.getMsg());
-                // } else {
-                //     decryptedMsg = msg.getMsg();
-                // }
+                Message msg = ProtocolHandler.decode(msgFromClient); //Decode the incoming message
 
-                this.username = msg.getSender().getName();
+                this.username = msg.getSender().getName(); //Set the username
 
-                // System.out.println(msg.getMsgType() + "." + msg.getSender() + ": " + decryptedMsg); //Visual on the server-side
+                System.out.println("Clients msg: " + msgFromClient); //Visual on the server side
 
-                System.out.println("Clients name: " + msg.getSender().getName());
-                System.out.println("Clients msg: " + msgFromClient);
-
-                if (msg.getMsgType().equals(Message.MessageType.DISCONNECT)) { //If client sends "BYE" then we will shut down the connection
-                    sendMsg("Connections closed");
-                    serverSocket.close();
-                    break;
-                } else {
-                    server.broadcast(msgFromClient, msg.getSender().getName()); //Else we will echo the message to all connected clients (like a group-chat)
-                }
+                server.broadcast(msgFromClient, msg.getSender().getName()); //We echo the message to all connected clients (like a group-chat)
             }
         } catch (Exception e) {
             System.out.println("Couldn't start BufferedReader or PrintWriter");

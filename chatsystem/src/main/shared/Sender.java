@@ -3,7 +3,7 @@ package main.shared;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 
-public class Sender {
+public class Sender { //A class representing a sender/user
     
     private String name;
     private PublicKey publicKey;

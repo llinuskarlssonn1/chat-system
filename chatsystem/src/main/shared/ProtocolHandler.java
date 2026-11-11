@@ -2,19 +2,12 @@ package main.shared;
 
 import java.io.IOException;
 import java.security.KeyFactory;
-import java.security.NoSuchAlgorithmException;
 import java.security.PublicKey;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 
-import main.shared.Message.MessageType;
 
 public class ProtocolHandler {
-
-     public static void main(String[] args) throws IOException {
-        // String msg = ProtocolHandler.encode(new Message(MessageType.CONNECT, "Linus", "Detta är mitt meddelande"));
-        // System.out.println(msg);
-     }
 
     public static String encode(Message msg) { //Flattens the message into a String before sent over the network
         String name = msg.getSender().getName();

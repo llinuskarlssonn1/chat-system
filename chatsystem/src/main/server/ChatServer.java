@@ -19,22 +19,20 @@ public class ChatServer {
     }
 
     public void startServer() {
-        try (ServerSocket serverSocket = new ServerSocket(Shared.PORT)) { //Creates a server socket and listens in on a certain port
+        try (ServerSocket serverSocket = new ServerSocket(Shared.PORT)) { //Creates a server socket and listens in on a shared port
             System.out.println("The server has started on port: " + Shared.PORT);
-
 
             while (true) {
                 try {
                     Socket socket = serverSocket.accept(); //Waits for a client to connect to the server 
                     System.out.println("A client has connected");
-                    ClientHandler clientHandler = new ClientHandler(socket, this);
-                    
-                    clientList.add(clientHandler); //Adds the newly created clientHandler to the client-list
 
+                    ClientHandler clientHandler = new ClientHandler(socket, this); //Creates a ClientHandler that will communicate with the client                    
+                    clientList.add(clientHandler); //Adds the newly created clientHandler to the client-list
                     System.out.println("Number of connected clients: " + clientList.size());
 
                     Thread thread = new Thread(clientHandler); 
-                    thread.start(); //Starts a thread for the newly connected client and runs the run-method inside ClientHandler
+                    thread.start(); //Starts a thread for the newly connected client
                 } catch(Exception e) {
                     System.out.println("The client couldn't connect");
                 } 

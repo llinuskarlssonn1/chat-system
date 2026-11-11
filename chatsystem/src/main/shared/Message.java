@@ -1,11 +1,12 @@
 package main.shared;
 
-public class Message {
+public class Message { //A class that represents a message
     
     public enum MessageType {
         CONNECT,
         CHAT,
-        DISCONNECT
+        DISCONNECT,
+        KEY
     }
 
     private MessageType type;
